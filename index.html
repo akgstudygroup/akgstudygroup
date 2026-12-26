@@ -2246,7 +2246,6 @@ var e0=V.ebooks;V.ebooks=function(){return'<section class="sec xl"><h1>E-Book Co
 /* ---- About and all policies on one page ---- */
 (function(){V.info=function(){var K=[["privacy","Privacy Policy"],["terms","Terms of Use"],["refund","Refund Policy"],["delivery","Delivery Policy"],["disclaimer","Disclaimer"]];
 return'<section class="sec"><h1>About & Policies</h1><details class="box" open><summary><b>About mockgk.com</b></summary>'+V.about()+'</details>'+K.map(function(k){var e=document.getElementById("lp-"+k[0]);return e?'<details class="box"><summary><b>'+k[1]+'</b></summary>'+e.innerHTML+'</details>':''}).join("")+'</section>'};
-var h=V.home;V.home=function(){return h().replace(/href="#about"><i aria-hidden="true">([^<]*)<\/i><span>About</,'href="#info"><i aria-hidden="true">$1</i><span>About & Policies<')};
 })();
 /* ---- railway sections label ---- */
 (function(){var f=V.mockinfo;V.mockinfo=function(id){var h=f.apply(this,arguments);if(!/^mock-(ntpc|groupd)-/.test(id))return h;return h.replace(/General Knowledge 25 · (?:English|Hindi) 25 · Maths 25 · Reasoning 25/,"General Knowledge 40 · Maths 30 · Reasoning 30")};})();
@@ -2321,6 +2320,76 @@ window.dailyPick=pick;
 tests=function(){return(T||(T=t0())).slice()};
 mocks=function(){return(M||(M=m0())).slice()};
 mockRows=function(t){return(R[t.id]||(R[t.id]=r0(t))).slice()};
+})();
+/* ---- MockGK helper chat bot ---- */
+(function(){var css=document.createElement("style");
+css.textContent='.mgbb{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:900;width:56px;height:56px;border-radius:50%;border:0;background:#0b2a5b;font-size:28px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}.mgbw{position:fixed;left:12px;right:12px;max-width:380px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:9500;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:62vh;overflow:hidden}.mgbh{background:#0b2a5b;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}.mgbh button{background:none;border:0;color:#fff;font-size:24px;cursor:pointer}.mgbl{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:160px}.mgbm{max-width:88%;padding:9px 12px;border-radius:14px;border:1px solid var(--bd);align-self:flex-start}.mgbm.me{align-self:flex-end;background:#0b2a5b;color:#fff}.mgbm a{display:block;margin-top:6px;font-weight:700}.mgbq{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px}.mgbq button{white-space:nowrap;border:1px solid var(--bd);background:none;color:inherit;border-radius:99px;padding:6px 10px;cursor:pointer;font:inherit}.mgbi{display:flex;gap:6px;padding:8px;border-top:1px solid var(--bd)}.mgbi input{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:10px;background:none;color:inherit;font:inherit}';
+document.head.appendChild(css);
+var W,L;
+function items(){var A=[],d=document.createElement("div"),i;
+for(i=0;i<16;i++){d.innerHTML=V.note(i);var h=d.querySelector("h1");if(h&&d.querySelector(".box"))A.push([h.textContent,"note-"+i,"notes note pdf"])}
+cats().forEach(function(c){if(mocks().some(function(t){return t.cat.id===c.id}))A.push([c.i+" "+c.n+" mocks","cat-"+c.id,"mock test exam"])});
+["General Science","Indian Geography","Indian History","Indian Polity","Indian Economy","Computer GK","Static GK","Current Affairs"].forEach(function(n){A.push(["📖 "+n+" E-Book","ebooks","ebook book pdf"])});
+[["GK","sgk"],["English","seng"],["Hindi","shin"],["Maths math","smat"],["Reasoning","srea"]].forEach(function(x){A.push(["📚 "+x[0].split(" ")[0]+" subject mocks","sub-"+x[1],x[0]+" subject mock"])});
+return A}
+function say(text,links,me){var m=document.createElement("div");m.className="mgbm"+(me?" me":"");m.textContent=text;(links||[]).forEach(function(l){var a=document.createElement("a");a.href="#"+l[1];a.textContent=l[0]+" →";a.onclick=function(){W.hidden=true};m.appendChild(a)});L.appendChild(m);L.scrollTop=m.offsetTop}
+function reply(q){var t=q.toLowerCase();
+if(/suicide|kill myself|end my life|want to die|marna chah|mar jau|jeene ka man|self.?harm|आत्महत्या|मरना/.test(t))return say("I am really glad you told me. You matter, and you do not have to face this alone. Please call Tele-MANAS on 14416 (free, 24x7) now, or 112 if you are in danger. Please also tell someone you trust who is near you.");
+if(/sad|stress|tension|dar |dar$|fail|nervous|worried|depress|thak|pareshan|demotiv/.test(t))return say("I understand 🤗 Exam preparation can feel heavy. Take a short break, drink some water, then try just one small quiz. One step is enough for today 💪",[["Daily Quiz","daily"]]);
+if(/thank|dhanyavad|shukriya|great|good|nice|accha|badhiya/.test(t))return say("You are welcome! 😊 All the best for your exam 🌟");
+if(/^(hi|hello|hey|namaste|hii+)\b/.test(t))return say("Hello! 👋😊 Tell me your exam or what you want, for example: SSC CGL mock, UP Police notes, History ebook.");
+if(/refund|paisa wapas|money back/.test(t))return say("I am sorry for the trouble 🙏 You can ask for a refund if you paid and did not get the product, or were charged twice.",[["Refund policy","info"],["Contact Support","contact"]]);
+if(/not (work|open|show)|problem|issue|error|dikkat|nahi|nhi|missing|paid/.test(t))return say("Sorry about that 😟 First log out and log in again. If it is still not fixed, send us a message.",[["Contact Support","contact"]]);
+if(/log ?in|sign ?up|register|password|account|purchase|profile/.test(t))return say("🔐 Your purchases and profile are in your account.",[[me()?"My account":"Login / Sign up",me()?"dashboard":"auth"]]);
+if(/pass|399|all mock/.test(t))return say("🚀 The Launch Pass opens all mocks on one account for ₹399.",[["See Launch Pass","pass"]]);
+if(/daily|quiz/.test(t))return say("⚡ New questions every day!",[["Daily Quiz","daily"]]);
+var words=t.split(/[^a-z0-9\u0900-\u097f]+/).filter(function(w){return w.length>1&&!/^(the|for|me|my|want|need|chahiye|find|show|ka|ke|ki|hai)$/.test(w)});
+var R=items().map(function(x){var h=(x[0]+" "+x[2]).toLowerCase();return[words.reduce(function(n,w){return n+(h.indexOf(w.replace(/s$/,""))>=0?1:0)},0),x]}).filter(function(r){return r[0]>0});
+var top=Math.max.apply(null,R.map(function(r){return r[0]}));R=R.filter(function(r){return r[0]===top}).slice(0,6);
+if(R.length)return say("🎯 I found these for you:",R.map(function(r){return[r[1][0],r[1][1]]}));
+say("Hmm 🤔 I could not find that. Try an exam or subject name, or ask our team.",[["All exams","exams"],["All notes","sets"],["Contact Support","contact"]])}
+function send(q){q=q.trim();if(!q)return;say(q,null,true);reply(q)}
+var B=document.createElement("button");B.type="button";B.className="mgbb";B.textContent="🤖";B.setAttribute("aria-label","Open help chat");
+W=document.createElement("div");W.className="mgbw";W.hidden=true;W.setAttribute("role","dialog");W.setAttribute("aria-label","MockGK helper");
+W.innerHTML='<div class="mgbh"><b>🤖 MockGK Helper</b><button type="button" aria-label="Close">×</button></div><div class="mgbl" aria-live="polite"></div><div class="mgbq"></div><form class="mgbi"><input maxlength="120" placeholder="Type what you need..." aria-label="Message"><button type="submit" class="btn gold">Send</button></form>';
+document.body.appendChild(B);document.body.appendChild(W);L=W.querySelector(".mgbl");
+var css2=document.createElement("style");css2.textContent=".mgbw[hidden],.mgbb[hidden],body:has(.ov.show) .mgbb,body:has(.ov.show) .mgbw,body:has(.ov.show) .pr{display:none}";document.head.appendChild(css2);
+["SSC mocks","Police notes","E-Books","Launch Pass","I have a problem"].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=function(){send(x)};W.querySelector(".mgbq").appendChild(b)});
+B.onclick=function(){W.hidden=!W.hidden;if(!W.hidden&&!L.children.length)say("Hi! 👋😊 I can help you find mocks, notes and E-Books. What are you preparing for?")};
+W.querySelector(".mgbh button").onclick=function(){W.hidden=true};
+W.querySelector("form").onsubmit=function(e){e.preventDefault();var i=W.querySelector("input");send(i.value);i.value=""};
+})();
+/* ---- organised homepage ---- */
+(function(){var css=document.createElement("style");
+css.textContent='.og{max-width:1000px;margin:0 auto}.og .hero2{margin-bottom:8px}.og .ogs{border:1px solid var(--bd);border-radius:18px;background:var(--card);padding:14px;margin-top:18px}.og .ogs h2{margin:0 0 12px;font-size:18px}.og h3{margin:14px 0 8px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}.og .apg{grid-template-columns:repeat(3,1fr);gap:8px}.og .apg a{min-width:0;min-height:96px;overflow-wrap:anywhere}.og .apg small{font-weight:400;font-size:11px;opacity:.75;line-height:1.3}@media(min-width:700px){.og .apg{grid-template-columns:repeat(5,1fr)}}';
+document.head.appendChild(css);
+function grid(a){return'<div class="apg">'+a.map(function(x){return'<a href="#'+x[0]+'"><i aria-hidden="true">'+x[1]+'</i><span>'+esc(x[2])+'</span></a>'}).join("")+'</div>'}
+V.home=function(){var u=me(),M=mocks(),C=cats().filter(function(c){return M.some(function(t){return t.cat.id===c.id})});
+function ex(re){return C.filter(function(c){return re.test(c.id)}).map(function(c){return["cat-"+c.id,c.i,c.n]})}
+function box(t,body){return'<section class="ogs"><h2>'+t+'</h2>'+body+'</section>'}
+return'<div class="og"><section class="hero2"><div><span class="tag">Welcome to mockgk.com</span><h1>Learn • Practice • Test • Improve</h1><p>Mock tests and notes for SSC, Railway, Police, UPSC and State exams.</p><div class="cta" style="margin-top:14px"><a class="btn gold" href="#exams">▶ Start a mock</a><a class="btn ghost" href="#daily">⚡ Daily Quiz</a></div></div></section>'
++(MR?'<div class="note">Unfinished test: <b>'+esc(MR.title)+'</b> <button type="button" class="btn sm" data-a="resume">Resume</button></div>':'')
++box("1. Exam Mocks",'<h3>SSC</h3>'+grid(ex(/^(cgl|chsl|gd|mts|cpo)$/))+'<h3>Railway</h3>'+grid(ex(/^(ntpc|groupd)$/))+'<h3>Police</h3>'+grid(ex(/police/))+'<h3>Other</h3>'+grid(ex(/^(upsc|state|cs)$/)))
++box("2. Subject Mocks",grid([["sub-sgk","🌍","GK"],["sub-seng","🔤","English"],["sub-shin","🅰️","Hindi"],["sub-smat","➗","Maths"],["sub-srea","🧩","Reasoning"]]))
++box("3. Daily Practice",grid([["daily","⚡","Daily Quiz"],["practice","🎯","Topic Practice"],["leaderboard","🏆","Leaderboard"]]))
++box("4. Notes & E-Books",grid([["sets","🗒️","Notes"],["ebooks","📖","E-Books"],["pass","🚀","Launch Pass"]]))
++box("5. My Account",grid([[u?"dashboard":"auth","🙍",u?"My Profile":"Login"],["contact","💬","Help"],["info","ℹ️","About & Policies"]]))+'</div>'};
+})();
+/* ---- upcoming exams list ---- */
+(function(){var G=[["🚆 Railway",["RRB ALP","RRB Technician","RRB JE","RRB Paramedical","RRB Ministerial & Isolated Categories","RPF Constable","RPF Sub-Inspector"]],
+["🎓 SSC",["SSC Stenographer","SSC JE","SSC Selection Post","SSC Junior Hindi Translator","SSC Scientific Assistant (IMD)","Delhi Police Constable (SSC)","Delhi Police Head Constable (SSC)"]],
+["👮 State Police (Constable & SI)",["Uttar Pradesh SI","Bihar","Madhya Pradesh","Rajasthan","Haryana","Punjab","Uttarakhand","Himachal Pradesh","Jharkhand","Chhattisgarh","West Bengal","Odisha","Maharashtra","Gujarat","Goa","Karnataka","Tamil Nadu","Kerala","Andhra Pradesh","Telangana","Assam","Arunachal Pradesh","Manipur","Meghalaya","Mizoram","Nagaland","Sikkim","Tripura","Jammu & Kashmir"]],
+["🏦 Banking & Insurance",["IBPS PO","IBPS Clerk","IBPS RRB","SBI PO","SBI Clerk","LIC AAO","LIC ADO"]],
+["🎖️ Defence",["NDA","CDS","AFCAT","Agniveer Army","Agniveer Navy","Agniveer Air Force","CAPF (AC)"]],
+["👩‍🏫 Teaching",["CTET","State TETs","KVS","NVS","DSSSB"]],
+["🏛️ State Jobs",["State PSC","Patwari / Lekhpal","Gram Sevak / VDO","Forest Guard","High Court Clerk","State Staff Selection exams"]]];
+V.upcoming=function(){return'<section class="sec"><h1>Upcoming Exam Mocks</h1><p>These mocks are not available yet. Dates will be announced on this page.</p>'+G.map(function(g){return'<div class="box"><h3>'+g[0]+'</h3><div style="display:flex;flex-wrap:wrap;gap:8px">'+g[1].map(function(n){return'<span style="border:1px solid var(--bd);border-radius:99px;padding:7px 12px">'+esc(n)+' <small style="opacity:.7">· Soon</small></span>'}).join("")+'</div></div>'}).join("")+'<p><a class="btn" href="#home">← Home</a></p></section>'};
+var h=V.home;V.home=function(){var d=document.createElement("div");d.innerHTML=h();
+function soon(icon,n){return'<a href="#upcoming" style="opacity:.65;border-style:dashed"><i aria-hidden="true">'+icon+'</i><span>'+esc(n)+'</span><small>Coming soon</small></a>'}
+var add={SSC:[G[1],"🎓"],Railway:[G[0],"🚆"],Police:[G[2],"👮"]},box=d.querySelector(".ogs");
+box.querySelectorAll("h3").forEach(function(t){var a=add[t.textContent],grid=t.nextElementSibling;if(a)grid.insertAdjacentHTML("beforeend",a[0][1].map(function(n){return soon(a[1],t.textContent==="Police"&&!/ SI$/.test(n)?n+" Police":n)}).join(""))});
+box.insertAdjacentHTML("beforeend",G.slice(3).map(function(g){var k=g[0].indexOf(" ");return'<h3>'+esc(g[0].slice(k+1))+'</h3><div class="apg">'+g[1].map(function(n){return soon(g[0].slice(0,k),n)}).join("")+'</div>'}).join(""));
+return d.innerHTML};
 })();
 route();
 /* ---- each product description says where it appears and what to do if something is wrong ---- */
