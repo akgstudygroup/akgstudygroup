@@ -2442,6 +2442,24 @@ document.addEventListener("click",function(e){var a=e.target.closest("a[data-bn]
 if(a.href.indexOf("wa.me")>0){a.href=a.href.split("%0A")[0]+"%0A"+encodeURIComponent("Login email: "+u.email);fetch(SHEET_URL,{method:"POST",keepalive:true,body:JSON.stringify({action:"order",email:u.email,token:u.tok,item:a.dataset.bn,amount:99,ref:"whatsapp"})}).catch(function(){})}},true);
 var h2=V.home;V.home=function(){return h2().replace('<nav class="thq" aria-label="Quick links">','<a class="app" href="#bundles">🔥 Now live: 4000 MCQ Bundles at ₹99. Buy now →</a><nav class="thq" aria-label="Quick links">')};
 })();
+/* ---- one-liner bundles shown with the MCQ bundles ---- */
+(function(){var B=[["One-Liner 500Q × 8 E-Books","4000 questions",40,"https://pages.razorpay.com/asg500oneliner"],["One-Liner 1000Q × 8 E-Books","8000 questions",70,"https://rzp.io/rzp/asg1000oneliner"]];
+var f=V.bundles;V.bundles=function(){return'<section class="sec xl" style="max-width:1000px;margin:0 auto"><h2>⚡ One-Liner Bundles · Now live</h2>'+B.map(function(x){return'<a href="'+x[3]+'" target="_blank" rel="noopener"><span><b>'+x[0]+'</b><small>'+x[1]+' · after payment check it opens from your account</small></span><em>Buy ₹'+x[2]+'</em></a>'}).join("")+'</section>'+f.apply(this,arguments)};
+var h=V.home;V.home=function(){return h().replace("Now live: 4000 MCQ Bundles at ₹99. Buy now →","Now live: MCQ Bundles ₹99 and One-Liner Bundles from ₹40 →")};
+})();
+/* ---- one-liner bundle for each exam and subject ---- */
+(function(){
+var PRICE=0; /* type the price here, e.g. 49, and the buttons will show it */
+var L=window.BUNDLE_NAMES.map(function(n){return n.replace(" 4000 MCQ Bundle","")});
+function tag(){return PRICE?"₹"+PRICE:"Price on WhatsApp"}
+function subs(n){if(/^(Maths|GS|Reasoning|Hindi|English)$/.test(n))return[[n,4000]];var a=/SSC/.test(n)?["General Knowledge & GS","Maths","Reasoning","English"]:/RRB|Railway/.test(n)?["General Awareness","General Science","Maths","Reasoning"]:/Police/.test(n)?["General Knowledge","Hindi","Maths","Reasoning"]:null;return a?a.map(function(x){return[x,1000]}):[[n,4000]]}
+function grid(){return'<div class="ap"><h2>⚡ 4000 One-Liner Bundles</h2><div class="apg">'+L.map(function(n,i){return'<a href="#liner-'+i+'"><i aria-hidden="true">⚡</i><span>'+esc(n)+'</span><small>4000 one-liners · '+tag()+'</small></a>'}).join("")+'</div></div>'}
+var v=V.sets;V.sets=function(){return v.apply(this,arguments)+grid()};
+V.liner=function(i){var n=L[+i];if(!n)return V.sets();var name=n+" 4000 One-Liner Bundle";
+return'<section class="sec"><p><a href="#sets">← Notes</a></p><h1>'+esc(name)+'</h1><div class="box"><p><b>Price:</b> '+tag()+'</p><p><b>Best for:</b> quick revision before the exam</p><p><b>Format:</b> Digital PDF, one question with its answer in one line</p></div><h3>Subject-wise content</h3><div class="apg">'+subs(n).map(function(x){return'<div class="box" style="margin:0;text-align:center"><b>'+esc(x[0])+'</b><br><small>'+x[1]+' one-liners</small></div>'}).join("")+'</div><h3>How to get it</h3><ol><li>Log in and press the button.</li><li>Send the ready message on WhatsApp. We reply with payment details.</li><li>After the payment is checked, it appears in your account with an Open button.</li><li>Any problem? Use <a href="#contact">Contact Support</a>.</li></ol><a class="btn gold" data-ol="'+esc(name)+'" href="https://wa.me/919569869194?text='+encodeURIComponent("I want to buy "+name)+'" target="_blank" rel="noopener">'+(PRICE?"Buy ₹"+PRICE:"Ask price and order")+'</a></section>'};
+document.addEventListener("click",function(e){var a=e.target.closest("a[data-ol]");if(!a)return;var u=me();if(!u||!u.sheet){e.preventDefault();e.stopPropagation();toast("Please log in first");go("auth");return}
+a.href=a.href.split("%0A")[0]+"%0A"+encodeURIComponent("Login email: "+u.email);fetch(SHEET_URL,{method:"POST",keepalive:true,body:JSON.stringify({action:"order",email:u.email,token:u.tok,item:a.dataset.ol,amount:PRICE||"",ref:"whatsapp"})}).catch(function(){})},true);
+})();
 route();
 /* ---- each product description says where it appears and what to do if something is wrong ---- */
 (function(){var app=document.getElementById("app");
