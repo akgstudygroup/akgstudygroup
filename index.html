@@ -2287,6 +2287,32 @@ fetch(SHEET_URL,{method:"POST",body:JSON.stringify({action:"me",email:u.email,to
 window.addEventListener("hashchange",sync);setTimeout(sync,1500);
 var ts2=ts;ts=function(id){var o=ts2(id),u=me(),m=/^mock-([a-z]+)-/.exec(id);if(o.prem&&u&&u.sheet&&u.bought&&m){var c=cats().filter(function(x){return x.id===m[1]})[0];if(c&&String(u.bought).toLowerCase().split(",").some(function(x){return x.split("|")[0].trim()===(c.n+" course").toLowerCase()}))o.prem=false}return o};
 })();
+/* ---- one homepage: first design on top, categories below ---- */
+(function(){var TOP="<section class=\"hero2\"><div><span class=\"tag\">Welcome to mockgk.com 1.0</span><h1>Learn • Practice • Test • Improve</h1><p class=\"tl\">Free GK Mock Tests</p><p>Daily quizzes, topic-wise practice and full mock tests for SSC, Railway, Police, UPSC and State exams.</p><div class=\"cta\" style=\"margin-top:16px\"><a class=\"btn gold\" href=\"#exams\">▶ Start Quiz</a><a class=\"btn ghost\" href=\"#daily\">⚡ Daily Quiz</a><a class=\"btn ghost\" href=\"#sets\">📘 PDF Sets @ ₹35</a></div></div><div class=\"lgbig\" role=\"img\" aria-label=\"mockgk.com logo\"></div></section><div class=\"tiles\"><a class=\"tile\" href=\"#daily\"><i>⚡</i><b>Daily Quiz</b><span>GK/GS &amp; 20 MCQ Challenge</span></a><a class=\"tile\" href=\"#practice\"><i>🎯</i><b>Practice Tests</b><span>Topic-wise practice</span></a><a class=\"tile\" href=\"#mock\"><i>📝</i><b>Mock Tests</b><span>3 free mocks in every exam</span></a><a class=\"tile\" href=\"#books\"><i>📚</i><b>Notes</b><span>Day-wise Notes · from ₹35</span></a><a class=\"tile\" href=\"#leaderboard\"><i>🏆</i><b>Leaderboard</b><span>See top performers</span></a></div>",f=V.home;
+V.home=function(){var d=document.createElement("div");d.innerHTML=f();
+var a=d.querySelector(".aph");if(a)a.remove();
+d.querySelectorAll("h2").forEach(function(h){if(/Daily Practice|Study Material/.test(h.textContent)){if(h.nextElementSibling)h.nextElementSibling.remove();h.remove()}});
+return TOP+d.innerHTML};
+})();
+/* ---- profile editing, and support only after login ---- */
+(function(){
+function su(){var u=me();return u&&u.sheet&&u.tok?u:null}
+function api(body){var u=su();body.email=u.email;body.token=u.tok;return fetch(SHEET_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()})}
+var c0=V.contact;V.contact=function(){if(su())return c0.apply(this,arguments);return'<div class="box au"><h2>Contact Support</h2><p>Please log in to contact support.</p><a class="btn gold" href="#auth">Login</a></div>'};
+V.profile=function(){var u=su();if(!u)return V.auth();setTimeout(load,0);
+function f(id,label,type){return'<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" maxlength="60">'}
+return'<div class="box au"><p><a href="#dashboard">← My account</a></p><h2>Edit Profile</h2><p><small>'+esc(u.email)+'</small></p>'+f("fN","Full name")+f("fM","Mobile number","tel")+f("fE","Exam")+f("fC","City / District")+'<h3>Change password (optional)</h3>'+f("fO","Current password","password")+f("fP","New password","password")+'<button type="button" class="btn gold" id="fS" disabled>Save</button><p id="fG" role="status">Loading...</p></div>'};
+function load(){api({action:"profile"}).then(function(r){if(!$("fN"))return;if(!r.ok){$("fG").textContent="Could not load. Log out and log in again.";return}$("fN").value=r.name||"";$("fM").value=r.mobile||"";$("fE").value=r.exam||"";$("fC").value=r.city||"";$("fG").textContent="";$("fS").disabled=false}).catch(function(){if($("fG"))$("fG").textContent="Network problem. Please try again."})}
+document.addEventListener("click",function(e){if(e.target.id!=="fS"||!su())return;var b=e.target,u=su(),m=$("fG"),name=$("fN").value.trim();b.disabled=true;m.textContent="Saving...";
+api({action:"update",name:name,mobile:$("fM").value.trim(),exam:$("fE").value,city:$("fC").value,oldPassword:$("fO").value,newPassword:$("fP").value}).then(function(r){m.textContent=r.msg||"Not saved";b.disabled=false;if(r.ok){u.name=name;u.tok=r.token;sv("akg_u",USERS);$("fO").value=$("fP").value="";toast("Profile saved");go("dashboard")}}).catch(function(){m.textContent="Network problem. Please try again.";b.disabled=false})});
+var d0=V.dashboard;V.dashboard=function(){var h=d0.apply(this,arguments);return su()?'<p style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn gold" href="#profile">✏️ Edit Profile</a><a class="btn" href="#contact">💬 Contact Support</a></p>'+h:h};
+})();
+/* ---- speed: build test lists and question sets only once ---- */
+(function(){var t0=tests,m0=mocks,r0=mockRows,T,M,R={};
+tests=function(){return(T||(T=t0())).slice()};
+mocks=function(){return(M||(M=m0())).slice()};
+mockRows=function(t){return(R[t.id]||(R[t.id]=r0(t))).slice()};
+})();
 route();
 </script>
 <style id="pro">
