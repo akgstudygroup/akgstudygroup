@@ -2109,8 +2109,9 @@ if(SESS&&!cur()){SESS=null;sv("akg_s",null)}
 var css=document.createElement("style");css.textContent='.au{max-width:380px;margin:24px auto}.au input,.au .btn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;font:inherit;text-align:center}.au input{border:1px solid var(--bd);border-radius:8px;background:var(--card);color:inherit;text-align:left}';document.head.appendChild(css);
 function profile(u){var items=String(u.bought||"").split(",").map(function(x){return x.trim()}).filter(Boolean);
 ORD.forEach(function(o){(o.lines||[]).forEach(function(l){items.push((l.n||l.t||"Order "+o.id)+" · "+(STL[o.st]||o.st))})});
+var got=String(u.bought||"").split(",").map(function(x){return x.split("|")[0].trim().toLowerCase()}).filter(Boolean);items=items.filter(function(x){var t=x.toLowerCase();return !(t.indexOf(" \u00b7 ")>0&&got.some(function(n){return t.indexOf(n)===0}))});
 var ex=cats().filter(function(c){return Object.keys(UL).some(function(k){return UL[k]&&k.indexOf("mock-"+c.id+"-")===0})});
-return'<div class="box au"><h2>👤 '+esc(u.name)+'</h2><p>✅ You are logged in<br><small>'+esc(u.email)+'</small></p><h3>My unlocked mocks</h3>'+(ex.length?ex.map(function(c){return'<a class="btn" href="#cat-'+c.id+'">'+esc(c.n)+' mocks: Open</a>'}).join(""):'<p>No mocks unlocked yet. Enter your access code on a locked mock.</p>')+'<h3>My E-Books, Notes and orders</h3>'+(items.length?'<ul>'+items.map(function(x){var z=x.split("|"),l=(z[1]||"").trim();return'<li>'+esc(z[0])+(/^https:\/\//.test(l)?' <a href="'+esc(l)+'" target="_blank" rel="noopener"><b>Open</b></a>':'')+'</li>'}).join("")+'</ul>':'<p>No purchases yet.</p>')+'<button type="button" class="btn" data-a="logout">Logout</button></div>'}
+return'<div class="box au"><h2>👤 '+esc(u.name)+'</h2><p>✅ You are logged in<br><small>'+esc(u.email)+'</small></p><h3>My unlocked mocks</h3>'+(ex.length?ex.map(function(c){return'<a class="btn" href="#cat-'+c.id+'">'+esc(c.n)+' mocks: Open</a>'}).join(""):'<p>No mocks unlocked yet. Enter your access code on a locked mock.</p>')+'<h3>My E-Books, Notes and orders</h3>'+(items.length?'<ul>'+items.map(function(x){var z=x.split("|"),l=(z[1]||"").trim(),n=z[0].trim().toLowerCase(),in_="";if(n==="launch pass")in_="#exams";cats().forEach(function(c){if(n===(c.n+" course").toLowerCase())in_="#cat-"+c.id});return'<li>'+esc(z[0])+(/^https:\/\//.test(l)?' <a href="'+esc(l)+'" target="_blank" rel="noopener"><b>Open</b></a>':in_?' <a href="'+in_+'"><b>Open mocks</b></a>':'')+'</li>'}).join("")+'</ul>':'<p>No purchases yet.</p>')+'<button type="button" class="btn" data-a="logout">Logout</button></div>'}
 V.auth=function(){var u=cur();if(u)return profile(u);return'<div class="box au"><h2>'+(up?"Signup":"Login")+'</h2>'+(up?'<input id="gN" placeholder="Full name"><input id="gMo" type="tel" maxlength="10" placeholder="Mobile number (10 digits)"><input id="gX" placeholder="Which exam are you preparing for?"><input id="gC" placeholder="City / District">':'')+'<input id="gE" type="email" placeholder="Email" autocomplete="username"><input id="gP" type="password" placeholder="Password"><button type="button" class="btn gold" id="gB">'+(up?"Signup":"Login")+'</button><p id="gM" role="alert">'+esc(msg)+'</p><button type="button" class="btn" id="gS">'+(up?"Already have an account? Login":"New here? Sign up")+'</button></div>'};
 var d0=V.dashboard;V.dashboard=function(a){var u=cur();return u?profile(u)+(d0?d0(a):""):V.auth()};
 var m0=ACT.mock;ACT.mock=function(){if(!cur()){toast("Please log in to take a mock");go("auth");return}return m0.apply(this,arguments)};
@@ -2314,6 +2315,42 @@ mocks=function(){return(M||(M=m0())).slice()};
 mockRows=function(t){return(R[t.id]||(R[t.id]=r0(t))).slice()};
 })();
 route();
+/* ---- each product description says where it appears and what to do if something is wrong ---- */
+(function(){var app=document.getElementById("app");
+var HELP=' If it is missing or does not open, log out and log in again, then use <a href="#contact">Contact Support</a>. Refunds follow <a href="#info">our policy</a>.';
+function para(name,what){var d=document.createElement("div");d.className="pdx";d.innerHTML='<p><b>After you buy:</b> send the payment screenshot and your login email on WhatsApp 9569869194. Once we check it, <b>'+esc(name)+'</b> '+what+HELP+'</p>';return d}
+var OPEN="appears in your account (tap your name) with an Open button.";
+function fix(){var h=location.hash.slice(1),m;
+if((m=/^note-(\d+)$/.exec(h))){var b=app.querySelector(".box"),t=app.querySelector("h1");if(b&&t&&!app.querySelector(".pdx")){var n=t.textContent.replace(/^\S+\s/,"").split(" – ")[0];b.appendChild(para(n+(+m[1]>13?" 90 Days Notes":" Notes"),OPEN))}}
+else if(/^(ebook|set)-\d+$/.test(h)){var t2=app.querySelector("h1,h2");if(t2&&!app.querySelector(".pdx"))t2.after(para(t2.textContent.trim(),OPEN))}
+else if(h==="pass"){var t3=app.querySelector("h1");if(t3&&!app.querySelector(".pdx"))t3.after(para("Launch Pass","is switched on for your account and all mocks open. No code is needed."))}
+else if((m=/^mockinfo-mock-([a-z]+)-/.exec(h))&&isLk({id:h.slice(9)})){var c=cats().filter(function(x){return x.id===m[1]})[0],t4=app.querySelector("h1,h2");if(c&&t4&&!app.querySelector(".pdx"))t4.after(para(c.n+" Course","is switched on for your account and its locked mocks open."))}
+else if(h==="ebooks"||h==="sets"){app.querySelectorAll('.xl a[href*="rzp"],.xl a[href*="razorpay"]').forEach(function(x){var sm=x.querySelector("small"),name=x.querySelector("b");if(sm&&name&&!sm.dataset.d){sm.dataset.d=1;sm.textContent+=" · After payment check, “"+name.textContent+"” opens from your account. Problem? Contact Support."}})}}
+new MutationObserver(fix).observe(app,{childList:true,subtree:true});fix();
+})();
+/* ---- show the real mock count for every exam ---- */
+(function(){
+function count(id){return mocks().filter(function(t){return t.cat.id===id}).length}
+function txt(id){var n=count(id);return n+" mocks"+(n<100?" · "+(100-n)+" coming soon":"")}
+function set(e,v){if(e&&e.textContent!==v)e.textContent=v}
+var app=document.getElementById("app");
+function fix(){var h=location.hash.slice(1)||"home",m=/^(cat|sub)-(\w+)$/.exec(h);
+app.querySelectorAll('a[href^="#cat-"]').forEach(function(a){var id=a.getAttribute("href").slice(5),mini=a.querySelector("em.mini");
+if(mini){set(mini,txt(id));var q=a.querySelector("span");if(q&&/questions/.test(q.textContent))set(q,"Practice · Mock · first 3 free")}
+else if(a.parentNode.className==="apg"){var c=a.querySelector("small");if(!c){c=document.createElement("small");a.appendChild(c)}set(c,txt(id))}});
+if(m){var id=m[1]==="sub"?m[2]:m[2],n=count(id);
+if(m[1]==="sub"){var hd=app.querySelector("h1");if(hd){var x=app.querySelector("#mc");if(!x){x=document.createElement("p");x.id="mc";hd.after(x)}set(x,txt(id))}}
+else{app.querySelectorAll(".exs *, .cl li").forEach(function(e){if(e.children.length)return;var t=e.textContent;
+if(/free mocks$/.test(t))set(e,"📝 "+n+" mocks (3 free)");else if(/coming soon$/.test(t)&&/🚀/.test(t))set(e,"🚀 "+(100-n)+" coming soon");else if(/free full-length/.test(t))set(e,n+" full-length CBT mocks (first 3 free) with timer and instant results")});
+app.querySelectorAll(".ctabs *").forEach(function(e){if(!e.children.length&&/^Mock Tests \(\d+\)$/.test(e.textContent))set(e,"Mock Tests ("+n+")")})}}
+if(h==="mock"){var on=app.querySelector(".tabs2 .on");if(!on)return;var c=cats().filter(function(c){return on.textContent.indexOf(c.n)>=0}).sort(function(a,b){return b.n.length-a.n.length})[0];if(!c)return;var k=count(c.id);
+app.querySelectorAll("*").forEach(function(e){if(/^\s*\(\d+ mocks\)\s*$/.test(e.textContent)&&!e.children.length){set(e,"("+(100-k)+" mocks)");return}e.childNodes.forEach(function(x){if(x.nodeType===3&&/\(\d+ mocks\)/.test(x.nodeValue)){var v=x.nodeValue.replace(/\(\d+ mocks\)/,"("+(100-k)+" mocks)");if(v!==x.nodeValue)x.nodeValue=v}});if(e.children.length)return;var t=e.textContent;
+if(/^(\d+ free · \d+ coming soon|\d+ mocks( · \d+ coming soon)?)$/.test(t))set(e,txt(c.id));
+else if(/^More mocks (are )?coming soon$/.test(t))set(e,(100-k)+" mocks coming soon");
+else if(/Coming soon · More mocks/.test(t))set(e,"🚀 Coming soon · "+(100-k)+" mocks")})}}
+new MutationObserver(fix).observe(app,{childList:true,subtree:true});fix();
+})();
+
 </script>
 <style id="pro">
 .mq,.pg{display:none!important}
