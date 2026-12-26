@@ -2308,6 +2308,14 @@ document.addEventListener("click",function(e){if(e.target.id!=="fS"||!su())retur
 api({action:"update",name:name,mobile:$("fM").value.trim(),exam:$("fE").value,city:$("fC").value,oldPassword:$("fO").value,newPassword:$("fP").value}).then(function(r){m.textContent=r.msg||"Not saved";b.disabled=false;if(r.ok){u.name=name;u.tok=r.token;sv("akg_u",USERS);$("fO").value=$("fP").value="";toast("Profile saved");go("dashboard")}}).catch(function(){m.textContent="Network problem. Please try again.";b.disabled=false})});
 var d0=V.dashboard;V.dashboard=function(){var h=d0.apply(this,arguments);return su()?'<p style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn gold" href="#profile">✏️ Edit Profile</a><a class="btn" href="#contact">💬 Contact Support</a></p>'+h:h};
 })();
+/* ---- daily quizzes: new questions every day, no early repeats ---- */
+(function(){var old=ACT.daily;
+function pick(list,n,seed){var P=sshuf(list,seed),d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),slots=Math.floor(P.length/n);var i=(day%slots)*n;return P.slice(i,i+n)}
+ACT.daily=function(p){if(p==="sch")return old.apply(this,arguments);var all=bank(),gk=p==="gk",n=gk?10:20;
+if(gk)all=all.filter(function(q){return["History","Geography","Polity","Static GK","Science","Economics","Environment"].indexOf(q[0])>=0});
+var rows=pick(all,n,gk?"mgk-gk":"mgk-20");startTest({title:gk?"Daily GK/GS Quiz":"Daily 20 MCQ Challenge",rows:rows,mins:rows.length,type:"daily"})};
+window.dailyPick=pick;
+})();
 /* ---- speed: build test lists and question sets only once ---- */
 (function(){var t0=tests,m0=mocks,r0=mockRows,T,M,R={};
 tests=function(){return(T||(T=t0())).slice()};
